@@ -1,0 +1,53 @@
+
+require("dotenv").config();
+
+const express = require("express");
+const OpenAI = require("openai");
+const cors = require("cors");
+
+const app = express();
+
+app.use(cors());
+app.use(express.json());
+
+// Dashboard folder
+app.use(express.static("public"));
+
+// AI connection
+const ai = new OpenAI({
+  apiKey: process.env.OPENAI_API_KEY
+});
+
+// AI Assistant API
+app.post("/analyze", async (req, res) => {
+  try {
+    const { problem } = req.body;
+
+    if (!problem) {
+      return res.status(400).json({
+        error: "Problem is required"
+      });
+    }
+
+    const response = await ai.responses.create({
+      model: "gpt-5.4-mini",
+      input: `Analyze this problem and suggest safe solutions: ${problem}`
+    });
+
+    res.json({
+      answer: response.output_text
+    });
+
+  } catch (error) {
+    console.error(error);
+
+    res.status(500).json({
+      error: "AI analysis failed"
+    });
+  }
+});
+
+// Start server
+app.listen(3000, "127.0.0.1", () => {
+  console.log("WORLD EYE AI Backend started on port 3000");
+});
